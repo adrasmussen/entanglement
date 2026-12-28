@@ -18,6 +18,7 @@ use crate::{
         media_grid::{GridDensityMenu, MediaGrid},
         modal::{MODAL_STACK, Modal, ModalBox},
         query_bar::{QueryBar, use_search_state},
+        search::{PageHero, sticky_class},
         sidebar::AdvancedSidebar,
     },
 };
@@ -124,6 +125,7 @@ fn CollectionInner(props: CollectionInnerProps) -> Element {
     let search = use_search_state(MEDIA_SEARCH_KEY, &props.q, on_commit);
     let media_search_signal = search.signal;
     let mut advanced_expanded = use_signal(|| false);
+    let hero_visible = use_signal(|| true);
     let mut bulk_edit_signal = use_signal(|| None);
     let mut collection_color_signal = use_signal(HashMap::new);
 
@@ -186,6 +188,7 @@ fn CollectionInner(props: CollectionInnerProps) -> Element {
 
     let action_button = rsx! {
         div { style: "display: flex; align-items: center; gap: var(--space-2); margin-left: auto;",
+            GridDensityMenu {}
             button {
                 class: "btn btn-secondary",
                 onclick: move |_| {
@@ -210,7 +213,7 @@ fn CollectionInner(props: CollectionInnerProps) -> Element {
         // drew every modal twice
         div { class: "container with-sticky",
 
-            div { class: "sticky-header",
+            PageHero { hero_visible,
                 div {
                     class: "collection-detail-header",
                     style: "background-color: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); margin-bottom: var(--space-4); box-shadow: var(--shadow-sm);",
@@ -235,7 +238,6 @@ fn CollectionInner(props: CollectionInnerProps) -> Element {
                         }
 
                         div { style: "display: flex; gap: var(--space-2); align-items: center;",
-                            GridDensityMenu {}
                             button {
                                 class: "btn btn-secondary",
                                 onclick: move |_| {
@@ -254,9 +256,14 @@ fn CollectionInner(props: CollectionInnerProps) -> Element {
                     }
                 }
 
+            }
+
+            div { class: sticky_class(hero_visible()),
                 QueryBar::<Media> {
                     search,
+                    title: collection.name.clone(),
                     status: paged.pager.status(paged.items.read().len(), "results"),
+                    count: paged.pager.count(paged.items.read().len()),
                     action_button,
                 }
 
@@ -288,6 +295,11 @@ fn CollectionInner(props: CollectionInnerProps) -> Element {
                     bulk_edit_signal,
                     collection_color_signal,
                     collection_uuid: collection_uuid(),
+                    source: Route::CollectionDetail {
+                        collection_uuid: collection_uuid().to_string(),
+                        q: q_param(&media_search_signal()),
+                    },
+                    source_label: collection.name.clone(),
                     empty: rsx! {
                         div {
                             class: "empty-state",

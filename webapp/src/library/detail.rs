@@ -16,6 +16,7 @@ use crate::{
         media_grid::{GridDensityMenu, MediaGrid},
         modal::{MODAL_STACK, Modal, ModalBox},
         query_bar::{QueryBar, use_search_state},
+        search::{PageHero, sticky_class},
         sidebar::AdvancedSidebar,
     },
     library::{MEDIA_SEARCH_KEY, taskbar::TaskBar},
@@ -131,6 +132,7 @@ fn LibraryInner(props: LibraryInnerProps) -> Element {
     let search = use_search_state(MEDIA_SEARCH_KEY, &props.q, on_commit);
     let media_search_signal = search.signal;
     let mut advanced_expanded = use_signal(|| false);
+    let hero_visible = use_signal(|| true);
     let mut bulk_edit_signal = use_signal(|| None);
     let mut collection_color_signal = use_signal(HashMap::new);
 
@@ -193,6 +195,7 @@ fn LibraryInner(props: LibraryInnerProps) -> Element {
     // search bar action button
     let action_button = rsx! {
         div { style: "display: flex; align-items: center; gap: var(--space-2); margin-left: auto;",
+            GridDensityMenu {}
             button {
                 class: "btn btn-secondary",
                 onclick: move |_| {
@@ -228,7 +231,7 @@ fn LibraryInner(props: LibraryInnerProps) -> Element {
         // drew every modal twice
         div { class: "container with-sticky",
 
-            div { class: "sticky-header",
+            PageHero { hero_visible,
                 // library detail view header
                 div {
                     class: "library-detail-header",
@@ -247,7 +250,6 @@ fn LibraryInner(props: LibraryInnerProps) -> Element {
                         }
                         // Action buttons
                         div { style: "display: flex; gap: var(--space-2); align-items: center;",
-                            GridDensityMenu {}
                             button {
                                 class: "btn btn-secondary",
                                 onclick: move |_| {
@@ -266,9 +268,14 @@ fn LibraryInner(props: LibraryInnerProps) -> Element {
                     }
                 }
 
+            }
+
+            div { class: sticky_class(hero_visible()),
                 QueryBar::<Media> {
                     search,
+                    title: library.path.clone(),
                     status: paged.pager.status(paged.items.read().len(), if show_hidden() { "hidden results" } else { "results" }),
+                    count: paged.pager.count(paged.items.read().len()),
                     action_button,
                 }
 
@@ -299,6 +306,11 @@ fn LibraryInner(props: LibraryInnerProps) -> Element {
                     pager: paged.pager,
                     bulk_edit_signal,
                     collection_color_signal,
+                    source: Route::LibraryDetail {
+                        library_uuid: library_uuid().to_string(),
+                        q: q_param(&media_search_signal()),
+                    },
+                    source_label: library.path.clone(),
                     empty: rsx! {
                         div {
                             class: "empty-state",

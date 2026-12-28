@@ -1,5 +1,34 @@
 use dioxus::prelude::*;
 
+// the big header block of a page, in normal flow so it scrolls away.  reports whether any of
+// it is still in view, which the page turns into the `compact` class of its .sticky-header
+// (only the content of that row changes, never its height, so nothing shifts)
+#[component]
+pub fn PageHero(hero_visible: Signal<bool>, children: Element) -> Element {
+    let mut hero_visible = hero_visible;
+    rsx! {
+        div {
+            class: "page-hero",
+            onvisible: move |evt: VisibleEvent| {
+                let visible = evt.data().is_intersecting().unwrap_or(true);
+                if *hero_visible.peek() != visible {
+                    hero_visible.set(visible);
+                }
+            },
+            {children}
+        }
+    }
+}
+
+// class of the sticky row for the hero's visibility
+pub fn sticky_class(hero_visible: bool) -> &'static str {
+    if hero_visible {
+        "sticky-header"
+    } else {
+        "sticky-header compact"
+    }
+}
+
 #[derive(Clone, PartialEq, Props)]
 pub struct CompactSearchBarProps {
     search_signal: Signal<String>,

@@ -15,6 +15,7 @@ use crate::{
         media_grid::{GridDensityMenu, MediaGrid},
         modal::ModalBox,
         query_bar::{QueryBar, use_search_state},
+        search::{PageHero, sticky_class},
         sidebar::AdvancedSidebar,
     },
     gallery::MEDIA_SEARCH_KEY,
@@ -35,6 +36,7 @@ pub fn GallerySearch(q: String) -> Element {
     let search = use_search_state(MEDIA_SEARCH_KEY, &q, on_commit);
     let media_search_signal = search.signal;
     let mut advanced_expanded = use_signal(|| false);
+    let hero_visible = use_signal(|| true);
     let mut bulk_edit_signal = use_signal(|| None);
     let mut collection_color_signal = use_signal(HashMap::new);
 
@@ -68,6 +70,7 @@ pub fn GallerySearch(q: String) -> Element {
 
     let action_button = rsx! {
         div { style: "display: flex; align-items: center; gap: var(--space-2);",
+            GridDensityMenu {}
             button {
                 class: "btn btn-secondary",
                 onclick: move |_| {
@@ -91,17 +94,20 @@ pub fn GallerySearch(q: String) -> Element {
         div { class: "container with-sticky",
             ModalBox { update_signal }
 
-            div { class: "sticky-header",
+            PageHero { hero_visible,
                 div {
                     class: "page-header",
-                    style: "margin-bottom: var(--space-4); display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);",
+                    style: "margin-bottom: var(--space-4);",
                     p { "Browse and search all accessible media" }
-                    GridDensityMenu {}
                 }
+            }
 
+            div { class: sticky_class(hero_visible()),
                 QueryBar::<Media> {
                     search,
+                    title: "Gallery".to_owned(),
                     status: paged.pager.status(paged.items.read().len(), "results"),
+                    count: paged.pager.count(paged.items.read().len()),
                     action_button,
                 }
 
@@ -132,6 +138,8 @@ pub fn GallerySearch(q: String) -> Element {
                     pager: paged.pager,
                     bulk_edit_signal,
                     collection_color_signal,
+                    source: Route::GallerySearch { q: q_param(&media_search_signal()) },
+                    source_label: "Gallery".to_owned(),
                     empty: rsx! {
                         div { class: "empty-state",
                             p { "No media found matching your search criteria." }

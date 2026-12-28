@@ -82,6 +82,13 @@ pub struct QueryBarProps<C: SearchClass + 'static> {
     status: String,
     #[props(default)]
     action_button: Option<Element>,
+    // compact page title, shown in the row only while the page's big header is scrolled
+    // away (CSS: .sticky-header.compact .search-title); the row's height never changes
+    #[props(default)]
+    title: Option<String>,
+    // short "loaded/total" count shown beside the compact title (see Pager::count)
+    #[props(default)]
+    count: String,
     #[props(default)]
     class: PhantomData<fn() -> C>,
 }
@@ -92,6 +99,8 @@ impl<C: SearchClass + 'static> Clone for QueryBarProps<C> {
             search: self.search,
             status: self.status.clone(),
             action_button: self.action_button.clone(),
+            title: self.title.clone(),
+            count: self.count.clone(),
             class: PhantomData,
         }
     }
@@ -102,6 +111,8 @@ impl<C: SearchClass + 'static> PartialEq for QueryBarProps<C> {
         self.search == other.search
             && self.status == other.status
             && self.action_button == other.action_button
+            && self.title == other.title
+            && self.count == other.count
     }
 }
 
@@ -232,6 +243,12 @@ pub fn QueryBar<C: SearchClass + 'static>(props: QueryBarProps<C>) -> Element {
 
     rsx! {
         div { class: "search-bar query-bar",
+            if let Some(title) = props.title {
+                span { class: "search-title", title: "{title}", "{title}" }
+            }
+            if !props.count.is_empty() {
+                span { class: "search-count", title: "{status}", "{props.count}" }
+            }
             form {
                 class: "query-form",
                 onsubmit: move |_| {

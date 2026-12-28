@@ -12,6 +12,7 @@ use crate::{
     components::{
         modal::{MODAL_STACK, Modal, ModalBox},
         query_bar::{QueryBar, use_search_state},
+        search::{PageHero, sticky_class},
     },
 };
 use api::{collection::*, page::PageRequest};
@@ -19,6 +20,7 @@ use api::{collection::*, page::PageRequest};
 #[component]
 pub fn CollectionSearch(q: String) -> Element {
     let update_signal = use_signal(|| ());
+    let hero_visible = use_signal(|| true);
 
     let nav = use_navigator();
     let on_commit = use_callback(move |text: String| {
@@ -69,16 +71,20 @@ pub fn CollectionSearch(q: String) -> Element {
         div { class: "container with-sticky",
             ModalBox { update_signal }
 
-            div { class: "sticky-header",
+            PageHero { hero_visible,
                 div {
                     class: "page-header",
                     style: "margin-bottom: var(--space-4);",
                     p { "Organize and browse your media collections" }
                 }
+            }
 
+            div { class: sticky_class(hero_visible()),
                 QueryBar::<Collection> {
                     search,
+                    title: "Collections".to_owned(),
                     status,
+                    count: pager.count(paged.items.read().len()),
                     action_button,
                 }
             }
