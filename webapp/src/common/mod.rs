@@ -1,8 +1,12 @@
 pub mod colors;
 pub mod grid_cache;
+pub mod grid_nav;
 pub mod hooks;
 pub mod paging;
+pub mod palette;
+pub mod query_ui;
 pub mod search;
+pub mod slugs;
 pub mod storage;
 pub mod style;
 pub mod tags;
