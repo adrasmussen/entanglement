@@ -71,7 +71,7 @@ async function measure(page, cardSel = '#media-grid .media-card') {
   return page.evaluate(cardSel => {
     const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
     const sticky = r('.sticky-header'), hero = r('.page-hero'), input = r('.sticky-header input[name="search_filter"]');
-    const app = r('.app-header');
+    const app = r('.app-header'), submit = r('.sticky-header form button[type="submit"]');
     const cards = [...document.querySelectorAll(cardSel)];
     const first = cards.find(c => c.getBoundingClientRect().bottom > sticky.bottom);
     const t = document.querySelector('.sticky-header .search-title');
@@ -82,6 +82,8 @@ async function measure(page, cardSel = '#media-grid .media-card') {
       appBottom: app.bottom,
       heroBottom: hero ? hero.bottom : null,
       inputInView: !!input && input.top >= sticky.top - 1 && input.bottom <= window.innerHeight && input.width > 0 && input.height > 0,
+      inputW: input ? Math.round(input.width) : 0,
+      inputClear: !!input && !!submit && input.right <= submit.left,
       title: t ? (getComputedStyle(t).display === 'none' ? null : t.textContent) : null,
       firstCardTop: cards.length ? cards[0].getBoundingClientRect().top : null,
       firstVisibleCardTop: first ? first.getBoundingClientRect().top : null,
@@ -113,6 +115,10 @@ async function layoutCase(ctx, grid, vp, url, expectTitle, shotName, cardSel = '
   const g = `${grid} @ ${vp.width}x${vp.height}`;
   check(g, 'scrolled ~3 rows (scrollY > 0)', after.scrollY > 0, true);
   check(g, 'search input still in the viewport', after.inputInView, true);
+  // the title, count and buttons share the row with the box and once squeezed it to nothing
+  checkLess(g, 'search box is wide enough to type in, before scrolling', 119, before.inputW);
+  checkLess(g, 'search box is wide enough to type in, after scrolling', 119, after.inputW);
+  check(g, 'search box does not run under the Search button', [before.inputClear, after.inputClear], [true, true]);
   check(g, 'big header block is out of view (bottom <= pinned top)', after.heroBottom <= after.stickyTop, true);
   check(g, 'compact title in the pinned row', after.title, expectTitle);
   check(g, 'compact title hidden before scrolling', before.title, null);

@@ -543,7 +543,11 @@ async function submit(page, text) {
   await sleep(1200);
   await page.mouse.wheel(0, 300);
   await sleep(1200);
-  const pickCard = () => page.evaluate(() => {
+  const pickCard = () => page.evaluate(async () => {
+    // a card is most of the viewport tall, so bring one fully below the pinned row first
+    const near = [...document.querySelectorAll('.media-card')].find(c => c.getBoundingClientRect().top > 150);
+    if (near) window.scrollBy(0, near.getBoundingClientRect().top - 170);
+    await new Promise(r => setTimeout(r, 800));
     let best = null;
     for (const c of document.querySelectorAll('.media-card')) {
       const r = c.getBoundingClientRect();

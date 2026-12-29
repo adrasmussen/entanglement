@@ -1194,7 +1194,8 @@ body:has(.modal-overlay) {
 
 .sticky-header.compact .search-title {
   display: block;
-  flex: 0 1 18ch;
+  flex: 0 1 auto;
+  max-width: 14ch;
   min-width: 0;
   font-weight: 600;
   white-space: nowrap;
@@ -1236,10 +1237,16 @@ body:has(.modal-overlay) {
     width: 100%;
   }
 
-  /* keep the pinned row one line tall: no title, no result count */
+  /* too narrow for one line: the search form gets its own, with the actions below it.
+     no title and no counts, so the row is the same height before and after scrolling */
   .sticky-header .search-title,
+  .sticky-header .search-count,
   .sticky-header .search-status {
     display: none !important;
+  }
+
+  .sticky-header .query-form {
+    flex-basis: 100%;
   }
 
   .sticky-header .search-input {
