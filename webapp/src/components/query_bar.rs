@@ -358,7 +358,7 @@ pub fn QueryBar<C: SearchClass + 'static>(props: QueryBarProps<C>) -> Element {
             if !status.is_empty() {
                 span {
                     class: "search-status",
-                    style: "margin-left: var(--space-4); color: var(--text-tertiary);",
+                    style: "color: var(--text-tertiary);",
                     "data-testid": "query-status",
                     "{status}"
                 }
